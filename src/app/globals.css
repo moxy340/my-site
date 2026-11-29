@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f4efe4;
+  --cream-deep: #e6dcc8;
+  --emerald: #0d3b30;
+  --emerald-deep: #071f1a;
+  --emerald-mid: #1a5c49;
+  --wood: #b07a45;
+  --wood-deep: #6d4324;
+  --ink: #1a1410;
+  --muted: #5e5348;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-cream-deep: var(--cream-deep);
+  --color-emerald: var(--emerald);
+  --color-emerald-deep: var(--emerald-deep);
+  --color-emerald-mid: var(--emerald-mid);
+  --color-wood: var(--wood);
+  --color-wood-deep: var(--wood-deep);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+section,
+footer {
+  scroll-margin-top: 4.5rem;
+}
+
+::selection {
+  background: #1a5c49;
+  color: #f4efe4;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rise-d1 {
+  animation-delay: 0.12s;
+}
+
+.rise-d2 {
+  animation-delay: 0.24s;
+}
+
+.rise-d3 {
+  animation-delay: 0.38s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .rise {
+    animation: none;
+  }
+}
