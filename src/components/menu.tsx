@@ -1,5 +1,18 @@
-import { Coffee, Croissant } from "lucide-react";
+"use client";
+
+import {
+  useEffect,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { Check, Coffee, Croissant, Minus, Plus } from "lucide-react";
 import { Reveal } from "./reveal";
+
+/* ------------------------------------------------------------------ */
+/* Data                                                                */
+/* ------------------------------------------------------------------ */
 
 const items = [
   {
@@ -40,16 +53,457 @@ const items = [
   },
 ];
 
+type Filter = "all" | "coffee" | "pastry";
+
+const filters: { id: Filter; label: string }[] = [
+  { id: "all", label: "Everything" },
+  { id: "coffee", label: "Coffee" },
+  { id: "pastry", label: "Pastries" },
+];
+
+// Edit these to match your opening hours.
+const timeSlots = [
+  "09:00",
+  "09:30",
+  "10:00",
+  "10:30",
+  "11:00",
+  "11:30",
+  "12:00",
+  "12:30",
+  "13:00",
+  "13:30",
+  "14:00",
+  "14:30",
+  "15:00",
+  "15:30",
+];
+
+const MAX_GUESTS = 8;
+
+/* ------------------------------------------------------------------ */
+/* Small helpers                                                       */
+/* ------------------------------------------------------------------ */
+
+/** Fades and lifts its children in right after mounting. */
+function FadeIn({ children }: { children: ReactNode }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div
+      className={`transition duration-700 ease-out motion-reduce:transition-none ${
+        shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function SuccessMark() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <span
+      className={`grid size-14 place-items-center rounded-full bg-cream text-emerald transition duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+        shown ? "scale-100 opacity-100" : "scale-50 opacity-0"
+      }`}
+    >
+      <Check className="size-6" aria-hidden="true" />
+    </span>
+  );
+}
+
+function formatDate(value: string) {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-IE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Menu list                                                           */
+/* ------------------------------------------------------------------ */
+
+function MenuList() {
+  const [filter, setFilter] = useState<Filter>("all");
+  const activeIndex = filters.findIndex((f) => f.id === filter);
+
+  return (
+    <div>
+      {/* Category tabs with a sliding indicator */}
+      <div
+        role="tablist"
+        aria-label="Menu category"
+        className="relative grid grid-cols-3 rounded-full border border-wood/30 bg-cream-deep/60 p-1"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-emerald shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
+          style={{ transform: `translateX(${activeIndex * 100}%)` }}
+        />
+        {filters.map((f) => (
+          <button
+            key={f.id}
+            role="tab"
+            type="button"
+            aria-selected={filter === f.id}
+            onClick={() => setFilter(f.id)}
+            className={`relative z-10 rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald ${
+              filter === f.id ? "text-cream" : "text-ink/70 hover:text-ink"
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Rows collapse and expand smoothly when the filter changes */}
+      <div className="mt-8" role="tabpanel">
+        {items.map((item, index) => {
+          const Icon = item.kind === "coffee" ? Coffee : Croissant;
+          const visible = filter === "all" || filter === item.kind;
+          return (
+            <Reveal key={item.name} delay={index * 60}>
+              <div
+                aria-hidden={!visible}
+                className={`grid transition-[grid-template-rows,opacity] duration-500 ease-in-out motion-reduce:transition-none ${
+                  visible
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <article className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-wood/25 py-5 transition-colors duration-300 hover:bg-cream-deep/70 sm:gap-6 sm:px-3">
+                    <span className="grid size-11 place-items-center rounded-full bg-emerald/10 text-emerald transition duration-300 group-hover:rotate-[-8deg] group-hover:bg-emerald group-hover:text-cream motion-reduce:transform-none">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transform-none">
+                      <div className="flex items-baseline gap-3">
+                        <h3 className="font-display text-xl text-ink sm:text-2xl">
+                          {item.name}
+                        </h3>
+                        <span
+                          aria-hidden="true"
+                          className="hidden h-px flex-1 border-b border-dotted border-wood/50 sm:block"
+                        />
+                      </div>
+                      <p className="mt-1 text-sm text-muted">{item.detail}</p>
+                    </div>
+                    <p className="font-display text-xl text-emerald tabular-nums sm:text-2xl">
+                      {item.price}
+                    </p>
+                  </article>
+                </div>
+              </div>
+            </Reveal>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Booking form                                                        */
+/* ------------------------------------------------------------------ */
+
+type Errors = Partial<Record<"name" | "contact" | "date" | "time", string>>;
+
+const inputClass =
+  "w-full rounded-xl border border-cream/25 bg-cream/10 px-4 py-3 text-base text-cream placeholder:text-cream/45 transition duration-300 focus:border-cream focus:bg-cream/15 focus:outline-none focus:ring-2 focus:ring-cream/30";
+
+function BookingForm() {
+  const uid = useId();
+  const [today, setToday] = useState("");
+  const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [guests, setGuests] = useState(2);
+  const [note, setNote] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+
+  useEffect(() => {
+    setToday(new Date().toLocaleDateString("en-CA")); // YYYY-MM-DD, local time
+  }, []);
+
+  function clearError(key: keyof Errors) {
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  }
+
+  function validate(): Errors {
+    const next: Errors = {};
+    if (!name.trim()) next.name = "Enter a name for the booking.";
+    const isEmail = /^\S+@\S+\.\S+$/.test(contact.trim());
+    const isPhone = contact.replace(/\D/g, "").length >= 7;
+    if (!contact.trim()) next.contact = "Enter an email or phone number.";
+    else if (!isEmail && !isPhone)
+      next.contact = "Use a valid email or a phone number.";
+    if (!date) next.date = "Choose a date.";
+    else if (today && date < today) next.date = "Choose a date from today on.";
+    if (!time) next.time = "Choose a time.";
+    return next;
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    setStatus("sending");
+    try {
+      // TODO: replace with your real endpoint, e.g.
+      // await fetch("/api/reservations", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify({ name, contact, date, time, guests, note }),
+      // });
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      setStatus("done");
+    } catch {
+      setStatus("idle");
+      setErrors({ contact: "Something went wrong. Try again in a moment." });
+    }
+  }
+
+  function reset() {
+    setName("");
+    setContact("");
+    setDate("");
+    setTime("");
+    setGuests(2);
+    setNote("");
+    setErrors({});
+    setStatus("idle");
+  }
+
+  const errorText = (key: keyof Errors) =>
+    errors[key] ? (
+      <p
+        id={`${uid}-${key}-error`}
+        className="mt-1.5 text-sm text-cream/90"
+        role="alert"
+      >
+        {errors[key]}
+      </p>
+    ) : null;
+
+  const fieldA11y = (key: keyof Errors) => ({
+    "aria-invalid": errors[key] ? true : undefined,
+    "aria-describedby": errors[key] ? `${uid}-${key}-error` : undefined,
+  });
+
+  if (status === "done") {
+    return (
+      <FadeIn>
+        <div className="flex min-h-[28rem] flex-col items-start justify-center gap-5">
+          <SuccessMark />
+          <h3 className="font-display text-3xl">Table reserved</h3>
+          <p className="max-w-sm leading-relaxed text-cream/80">
+            {guests === 1 ? "A table for 1" : `A table for ${guests}`} on{" "}
+            {formatDate(date)} at {time}, under the name {name.trim()}. We’ll
+            confirm using {contact.trim()}.
+          </p>
+          <button
+            type="button"
+            onClick={reset}
+            className="rounded-full border border-cream/40 px-5 py-2.5 text-sm font-medium transition duration-300 hover:bg-cream hover:text-emerald focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
+          >
+            Book another table
+          </button>
+        </div>
+      </FadeIn>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
+      <div>
+        <label htmlFor={`${uid}-name`} className="mb-1.5 block text-sm">
+          Name
+        </label>
+        <input
+          id={`${uid}-name`}
+          type="text"
+          autoComplete="name"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            clearError("name");
+          }}
+          className={inputClass}
+          {...fieldA11y("name")}
+        />
+        {errorText("name")}
+      </div>
+
+      <div>
+        <label htmlFor={`${uid}-contact`} className="mb-1.5 block text-sm">
+          Email or phone
+        </label>
+        <input
+          id={`${uid}-contact`}
+          type="text"
+          autoComplete="email"
+          value={contact}
+          onChange={(e) => {
+            setContact(e.target.value);
+            clearError("contact");
+          }}
+          className={inputClass}
+          {...fieldA11y("contact")}
+        />
+        {errorText("contact")}
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor={`${uid}-date`} className="mb-1.5 block text-sm">
+            Date
+          </label>
+          <input
+            id={`${uid}-date`}
+            type="date"
+            min={today || undefined}
+            value={date}
+            onChange={(e) => {
+              setDate(e.target.value);
+              clearError("date");
+            }}
+            className={`${inputClass} [color-scheme:dark]`}
+            {...fieldA11y("date")}
+          />
+          {errorText("date")}
+        </div>
+
+        <div>
+          <span id={`${uid}-guests-label`} className="mb-1.5 block text-sm">
+            Guests
+          </span>
+          <div
+            role="group"
+            aria-labelledby={`${uid}-guests-label`}
+            className="flex items-center justify-between rounded-xl border border-cream/25 bg-cream/10 p-1.5"
+          >
+            <button
+              type="button"
+              aria-label="Fewer guests"
+              disabled={guests <= 1}
+              onClick={() => setGuests((g) => Math.max(1, g - 1))}
+              className="grid size-9 place-items-center rounded-lg transition duration-200 hover:bg-cream/20 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-cream"
+            >
+              <Minus className="size-4" aria-hidden="true" />
+            </button>
+            <span
+              key={guests}
+              aria-live="polite"
+              className="font-display text-xl tabular-nums"
+            >
+              {guests}
+            </span>
+            <button
+              type="button"
+              aria-label="More guests"
+              disabled={guests >= MAX_GUESTS}
+              onClick={() => setGuests((g) => Math.min(MAX_GUESTS, g + 1))}
+              className="grid size-9 place-items-center rounded-lg transition duration-200 hover:bg-cream/20 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-cream"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend className="mb-2 text-sm">Time</legend>
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+          {timeSlots.map((slot) => {
+            const selected = time === slot;
+            return (
+              <button
+                key={slot}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => {
+                  setTime(slot);
+                  clearError("time");
+                }}
+                className={`rounded-lg border px-2 py-2 text-sm tabular-nums transition duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream motion-reduce:transform-none ${
+                  selected
+                    ? "border-cream bg-cream text-emerald"
+                    : "border-cream/25 hover:border-cream/70 hover:bg-cream/10"
+                }`}
+              >
+                {slot}
+              </button>
+            );
+          })}
+        </div>
+        {errorText("time")}
+      </fieldset>
+
+      <div>
+        <label htmlFor={`${uid}-note`} className="mb-1.5 block text-sm">
+          Note <span className="text-cream/60">(optional)</span>
+        </label>
+        <textarea
+          id={`${uid}-note`}
+          rows={2}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Allergies, a pram, a birthday"
+          className={`${inputClass} resize-none`}
+        />
+      </div>
+
+      <button
+        type="submit"
+        disabled={status === "sending"}
+        className="group relative w-full overflow-hidden rounded-full bg-cream px-6 py-3.5 font-medium text-emerald transition duration-300 hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream motion-reduce:transform-none"
+      >
+        <span
+          className={`inline-flex items-center justify-center gap-2 transition duration-300 ${
+            status === "sending" ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          Reserve a table
+        </span>
+        {status === "sending" && (
+          <span className="absolute inset-0 grid place-items-center">
+            <span
+              className="size-5 animate-spin rounded-full border-2 border-emerald/25 border-t-emerald motion-reduce:animate-none"
+              role="status"
+              aria-label="Sending your reservation"
+            />
+          </span>
+        )}
+      </button>
+    </form>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Section                                                             */
+/* ------------------------------------------------------------------ */
+
 export function Menu() {
   return (
     <section id="menu" className="bg-cream px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <p className="text-xs font-medium tracking-[0.28em] text-wood-deep uppercase">
-            The counter
-          </p>
-          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-display text-4xl tracking-tight text-emerald sm:text-5xl">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="font-display text-4xl tracking-tight text-emerald sm:text-6xl">
               Coffee & pastries
             </h2>
             <p className="max-w-sm text-sm leading-relaxed text-muted">
@@ -58,28 +512,24 @@ export function Menu() {
           </div>
         </Reveal>
 
-        <div className="mt-12 divide-y divide-wood/25 border-y border-wood/25">
-          {items.map((item, index) => {
-            const Icon = item.kind === "coffee" ? Coffee : Croissant;
-            return (
-              <Reveal key={item.name} delay={index * 60}>
-                <article className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-5 transition duration-300 hover:bg-cream-deep/70 sm:gap-6 sm:px-3">
-                  <span className="grid size-11 place-items-center rounded-full bg-emerald/10 text-emerald transition duration-300 group-hover:bg-emerald group-hover:text-cream">
-                    <Icon className="size-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-xl text-ink sm:text-2xl">
-                      {item.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-muted">{item.detail}</p>
-                  </div>
-                  <p className="font-display text-xl text-emerald tabular-nums sm:text-2xl">
-                    {item.price}
-                  </p>
-                </article>
-              </Reveal>
-            );
-          })}
+        <div className="mt-12 grid gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <MenuList />
+
+          <Reveal delay={200}>
+            <aside
+              id="book"
+              aria-labelledby="book-title"
+              className="rounded-[2rem] bg-emerald p-6 text-cream shadow-xl shadow-emerald/20 sm:p-9 lg:sticky lg:top-24"
+            >
+              <h3 id="book-title" className="font-display text-3xl sm:text-4xl">
+                Book a table
+              </h3>
+              <p className="mb-7 mt-2 max-w-sm text-sm leading-relaxed text-cream/75">
+                Pick a day and time, and we’ll set a table aside for you.
+              </p>
+              <BookingForm />
+            </aside>
+          </Reveal>
         </div>
       </div>
     </section>
