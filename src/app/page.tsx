@@ -21,9 +21,9 @@ export default function Home() {
           <Hero />
           <HeroDecor />
         </div>
-        <BeanDivider className="bg-[#F3E9DC]" />
+        <BeanDivider className="bg-[#F6EFE6]" />
         <Menu />
-        <BeanDivider className="bg-[#F3E9DC]" />
+        <BeanDivider className="bg-[#F6EFE6]" />
         <Testimonials />
       </main>
       <Footer />

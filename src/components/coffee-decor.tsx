@@ -3,8 +3,8 @@ import { useId } from "react";
 /* ------------------------------------------------------------------ */
 /* Kells Coffee Roasters — vector decor kit                            */
 /* Pure SVG + CSS, no external images, no extra dependencies.          */
-/* Palette: parchment #FAF5EE / #F3E9DC, espresso #2C1A12,             */
-/*          caramel #C88A55, terracotta #9E472A                        */
+/* Palette: parchment #F6EFE6, kraft #EAE0D2, espresso #1C120C,       */
+/*          caramel #C87D4B, terracotta #9E472A                        */
 /* ------------------------------------------------------------------ */
 
 type DecorProps = { className?: string };
@@ -96,7 +96,7 @@ type FloatingBeanProps = DecorProps & {
 /**
  * A bean that slowly levitates. Position, size, colour and opacity
  * come from `className`, e.g.
- * "absolute -left-6 top-10 size-24 text-[#2C1A12] opacity-[0.12]".
+ * "absolute -left-6 top-10 size-24 text-[#1C120C] opacity-[0.12]".
  */
 export function FloatingBean({
   className = "",
@@ -301,11 +301,11 @@ export function BeanDivider({ className = "" }: DecorProps) {
       className={`px-5 py-6 sm:px-8 sm:py-8 ${className}`}
     >
       <div className="mx-auto flex max-w-3xl items-center gap-3">
-        <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C88A55]/70" />
-        <span className="size-1 rounded-full bg-[#C88A55]/70" />
+        <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C87D4B]/70" />
+        <span className="size-1 rounded-full bg-[#C87D4B]/70" />
         <CoffeeBean className="size-6 shrink-0 rotate-[35deg] text-[#9E472A]" />
-        <span className="size-1 rounded-full bg-[#C88A55]/70" />
-        <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C88A55]/70" />
+        <span className="size-1 rounded-full bg-[#C87D4B]/70" />
+        <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C87D4B]/70" />
       </div>
     </div>
   );
@@ -314,8 +314,8 @@ export function BeanDivider({ className = "" }: DecorProps) {
 /* ------------------------------ Hero decor ------------------------- */
 
 /**
- * Drop-in backdrop for the Hero. Place it right after <Hero /> inside a
- * `relative` wrapper (see page.tsx). Caramel tint works on light and dark heroes.
+ * Corner beans over the Hero. Place it right after <Hero /> inside a
+ * `relative` wrapper (see page.tsx). The sprig and steam live in hero.tsx.
  */
 export function HeroDecor() {
   return (
@@ -324,31 +324,29 @@ export function HeroDecor() {
       className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
     >
       <FloatingBean
-        className="absolute -left-6 top-10 size-24 text-[#C88A55] opacity-[0.14]"
+        className="absolute -left-6 top-24 size-20 text-[#C87D4B] opacity-[0.14]"
         rotate={-25}
         duration={11}
         delay={-2}
       />
       <FloatingBean
-        className="absolute right-[6%] top-16 hidden size-14 text-[#C88A55] opacity-[0.15] sm:block"
+        className="absolute right-[4%] top-24 hidden size-12 text-[#C87D4B] opacity-[0.15] sm:block"
         rotate={35}
         duration={8}
         delay={-5}
       />
       <FloatingBean
-        className="absolute bottom-10 left-[8%] size-12 text-[#C88A55] opacity-[0.12]"
+        className="absolute bottom-24 left-[6%] hidden size-12 text-[#C87D4B] opacity-[0.12] md:block"
         rotate={70}
         duration={9}
         delay={-1}
       />
       <FloatingBean
-        className="absolute -bottom-6 -right-8 size-32 text-[#C88A55] opacity-[0.12]"
+        className="absolute bottom-20 -right-8 size-28 text-[#C87D4B] opacity-[0.12]"
         rotate={-50}
         duration={13}
         delay={-7}
       />
-      <CoffeeBranch className="absolute right-0 top-1/3 hidden h-56 w-44 text-[#C88A55] opacity-[0.12] lg:block" />
-      <CoffeeSteam className="absolute left-[12%] top-1/3 hidden h-24 w-20 text-[#C88A55] opacity-[0.14] md:block" />
     </div>
   );
 }
@@ -359,7 +357,7 @@ const grainSvg =
   "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'>" +
   "<filter id='n' x='0' y='0' width='100%' height='100%'>" +
   "<feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/>" +
-  "<feColorMatrix values='0 0 0 0 0.17  0 0 0 0 0.10  0 0 0 0 0.07  1.4 0 0 0 -0.35'/>" +
+  "<feColorMatrix values='0 0 0 0 0.11  0 0 0 0 0.07  0 0 0 0 0.05  1.4 0 0 0 -0.35'/>" +
   "</filter>" +
   "<rect width='100%' height='100%' filter='url(#n)'/></svg>";
 

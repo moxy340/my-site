@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --cream: #f4efe4;
-  --cream-deep: #e6dcc8;
-  --emerald: #0d3b30;
-  --emerald-deep: #071f1a;
-  --emerald-mid: #1a5c49;
-  --wood: #b07a45;
-  --wood-deep: #6d4324;
-  --ink: #1a1410;
-  --muted: #5e5348;
+  --espresso: #1c120c;
+  --espresso-soft: #2a1b12;
+  --parchment: #f6efe6;
+  --kraft: #eae0d2;
+  --kraft-deep: #d8c7ae;
+  --caramel: #c87d4b;
+  --caramel-soft: #e3a877;
+  --terracotta: #9e472a;
+  --muted: #6a5a4d;
 }
 
 @theme inline {
-  --color-cream: var(--cream);
-  --color-cream-deep: var(--cream-deep);
-  --color-emerald: var(--emerald);
-  --color-emerald-deep: var(--emerald-deep);
-  --color-emerald-mid: var(--emerald-mid);
-  --color-wood: var(--wood);
-  --color-wood-deep: var(--wood-deep);
-  --color-ink: var(--ink);
+  --color-espresso: var(--espresso);
+  --color-espresso-soft: var(--espresso-soft);
+  --color-parchment: var(--parchment);
+  --color-kraft: var(--kraft);
+  --color-kraft-deep: var(--kraft-deep);
+  --color-caramel: var(--caramel);
+  --color-caramel-soft: var(--caramel-soft);
+  --color-terracotta: var(--terracotta);
   --color-muted: var(--muted);
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
@@ -31,8 +31,8 @@ html {
 }
 
 body {
-  background: var(--cream);
-  color: var(--ink);
+  background: var(--parchment);
+  color: var(--espresso);
   font-family: var(--font-sans);
 }
 
@@ -42,10 +42,11 @@ footer {
 }
 
 ::selection {
-  background: #1a5c49;
-  color: #f4efe4;
+  background: #c87d4b;
+  color: #1c120c;
 }
 
+/* Page-load rise used by the hero copy */
 @keyframes rise {
   from {
     opacity: 0;
@@ -73,12 +74,38 @@ footer {
   animation-delay: 0.38s;
 }
 
+/* Slow ribbon at the bottom of the hero. The track holds two identical
+   groups, so moving it by half its width loops seamlessly. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee 55s linear infinite;
+  will-change: transform;
+}
+
+/* Light paper grain for dark sections (use with a low opacity) */
+.grain-light {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.96  0 0 0 0 0.94  0 0 0 0 0.90  1.4 0 0 0 -0.35'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 220px 220px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .rise {
+    animation: none;
+  }
+
+  .marquee-track {
     animation: none;
   }
 }
