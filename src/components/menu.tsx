@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { Check, Coffee, Croissant, Minus, Plus } from "lucide-react";
+import { CoffeeBranch, FloatingBean, RoasteryStamp } from "./coffee-decor";
 import { Reveal } from "./reveal";
 
 /* ------------------------------------------------------------------ */
@@ -111,7 +112,7 @@ function SuccessMark() {
   }, []);
   return (
     <span
-      className={`grid size-14 place-items-center rounded-full bg-cream text-emerald transition duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+      className={`grid size-14 place-items-center rounded-full bg-[#FAF5EE] text-[#9E472A] transition duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
         shown ? "scale-100 opacity-100" : "scale-50 opacity-0"
       }`}
     >
@@ -143,11 +144,11 @@ function MenuList() {
       <div
         role="tablist"
         aria-label="Menu category"
-        className="relative grid grid-cols-3 rounded-full border border-wood/30 bg-cream-deep/60 p-1"
+        className="relative grid grid-cols-3 rounded-full border border-[#C88A55]/50 bg-[#FAF5EE]/70 p-1 shadow-sm shadow-amber-950/10"
       >
         <span
           aria-hidden="true"
-          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-emerald shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
+          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-[#2C1A12] shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
           style={{ transform: `translateX(${activeIndex * 100}%)` }}
         />
         {filters.map((f) => (
@@ -157,8 +158,10 @@ function MenuList() {
             type="button"
             aria-selected={filter === f.id}
             onClick={() => setFilter(f.id)}
-            className={`relative z-10 rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald ${
-              filter === f.id ? "text-cream" : "text-ink/70 hover:text-ink"
+            className={`relative z-10 rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9E472A] ${
+              filter === f.id
+                ? "text-[#FAF5EE]"
+                : "text-[#2C1A12]/70 hover:text-[#2C1A12]"
             }`}
           >
             {f.label}
@@ -166,8 +169,8 @@ function MenuList() {
         ))}
       </div>
 
-      {/* Rows collapse and expand smoothly when the filter changes */}
-      <div className="mt-8" role="tabpanel">
+      {/* Cards collapse and expand smoothly when the filter changes */}
+      <div className="mt-6" role="tabpanel">
         {items.map((item, index) => {
           const Icon = item.kind === "coffee" ? Coffee : Croissant;
           const visible = filter === "all" || filter === item.kind;
@@ -181,24 +184,31 @@ function MenuList() {
                     : "grid-rows-[0fr] opacity-0"
                 }`}
               >
-                <div className="overflow-hidden">
-                  <article className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-wood/25 py-5 transition-colors duration-300 hover:bg-cream-deep/70 sm:gap-6 sm:px-3">
-                    <span className="grid size-11 place-items-center rounded-full bg-emerald/10 text-emerald transition duration-300 group-hover:rotate-[-8deg] group-hover:bg-emerald group-hover:text-cream motion-reduce:transform-none">
+                {/* Padding gives the lift and the shadow room; it collapses with the row */}
+                <div
+                  className={`overflow-hidden transition-[padding] duration-500 ease-in-out motion-reduce:transition-none ${
+                    visible ? "px-2 pb-3 pt-2" : "p-0"
+                  }`}
+                >
+                  <article className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-2xl border border-[#C88A55]/45 bg-[#FAF5EE]/90 px-4 py-4 shadow-md shadow-amber-950/10 transition-all duration-300 before:pointer-events-none before:absolute before:inset-1.5 before:rounded-[10px] before:border before:border-dashed before:border-[#C88A55]/40 before:content-[''] hover:-translate-y-1 hover:border-[#C88A55] hover:shadow-md hover:shadow-amber-950/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-6 sm:px-6 sm:py-5">
+                    <span className="grid size-11 place-items-center rounded-full bg-[#9E472A]/10 text-[#9E472A] transition duration-300 group-hover:rotate-[-8deg] group-hover:bg-[#9E472A] group-hover:text-[#FAF5EE] motion-reduce:transform-none">
                       <Icon className="size-4" aria-hidden="true" />
                     </span>
                     <div className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transform-none">
                       <div className="flex items-baseline gap-3">
-                        <h3 className="font-display text-xl text-ink sm:text-2xl">
+                        <h3 className="font-display text-xl text-[#2C1A12] sm:text-2xl">
                           {item.name}
                         </h3>
                         <span
                           aria-hidden="true"
-                          className="hidden h-px flex-1 border-b border-dotted border-wood/50 sm:block"
+                          className="hidden h-px flex-1 border-b border-dotted border-[#C88A55] sm:block"
                         />
                       </div>
-                      <p className="mt-1 text-sm text-muted">{item.detail}</p>
+                      <p className="mt-1 text-sm text-[#2C1A12]/70">
+                        {item.detail}
+                      </p>
                     </div>
-                    <p className="font-display text-xl text-emerald tabular-nums sm:text-2xl">
+                    <p className="font-display text-xl text-[#9E472A] tabular-nums sm:text-2xl">
                       {item.price}
                     </p>
                   </article>
@@ -219,7 +229,7 @@ function MenuList() {
 type Errors = Partial<Record<"name" | "contact" | "date" | "time", string>>;
 
 const inputClass =
-  "w-full rounded-xl border border-cream/25 bg-cream/10 px-4 py-3 text-base text-cream placeholder:text-cream/45 transition duration-300 focus:border-cream focus:bg-cream/15 focus:outline-none focus:ring-2 focus:ring-cream/30";
+  "w-full rounded-xl border border-[#FAF5EE]/25 bg-[#FAF5EE]/10 px-4 py-3 text-base text-[#FAF5EE] placeholder:text-[#FAF5EE]/45 transition duration-300 focus:border-[#C88A55] focus:bg-[#FAF5EE]/15 focus:outline-none focus:ring-2 focus:ring-[#C88A55]/40";
 
 function BookingForm() {
   const uid = useId();
@@ -292,7 +302,7 @@ function BookingForm() {
     errors[key] ? (
       <p
         id={`${uid}-${key}-error`}
-        className="mt-1.5 text-sm text-cream/90"
+        className="mt-1.5 text-sm text-[#F4B9A0]"
         role="alert"
       >
         {errors[key]}
@@ -310,7 +320,7 @@ function BookingForm() {
         <div className="flex min-h-[28rem] flex-col items-start justify-center gap-5">
           <SuccessMark />
           <h3 className="font-display text-3xl">Table reserved</h3>
-          <p className="max-w-sm leading-relaxed text-cream/80">
+          <p className="max-w-sm leading-relaxed text-[#FAF5EE]/80">
             {guests === 1 ? "A table for 1" : `A table for ${guests}`} on{" "}
             {formatDate(date)} at {time}, under the name {name.trim()}. We’ll
             confirm using {contact.trim()}.
@@ -318,7 +328,7 @@ function BookingForm() {
           <button
             type="button"
             onClick={reset}
-            className="rounded-full border border-cream/40 px-5 py-2.5 text-sm font-medium transition duration-300 hover:bg-cream hover:text-emerald focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
+            className="rounded-full border border-[#FAF5EE]/40 px-5 py-2.5 text-sm font-medium transition duration-300 hover:bg-[#FAF5EE] hover:text-[#2C1A12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C88A55]"
           >
             Book another table
           </button>
@@ -394,14 +404,14 @@ function BookingForm() {
           <div
             role="group"
             aria-labelledby={`${uid}-guests-label`}
-            className="flex items-center justify-between rounded-xl border border-cream/25 bg-cream/10 p-1.5"
+            className="flex items-center justify-between rounded-xl border border-[#FAF5EE]/25 bg-[#FAF5EE]/10 p-1.5"
           >
             <button
               type="button"
               aria-label="Fewer guests"
               disabled={guests <= 1}
               onClick={() => setGuests((g) => Math.max(1, g - 1))}
-              className="grid size-9 place-items-center rounded-lg transition duration-200 hover:bg-cream/20 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-cream"
+              className="grid size-9 place-items-center rounded-lg transition duration-200 hover:bg-[#FAF5EE]/20 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#C88A55]"
             >
               <Minus className="size-4" aria-hidden="true" />
             </button>
@@ -417,7 +427,7 @@ function BookingForm() {
               aria-label="More guests"
               disabled={guests >= MAX_GUESTS}
               onClick={() => setGuests((g) => Math.min(MAX_GUESTS, g + 1))}
-              className="grid size-9 place-items-center rounded-lg transition duration-200 hover:bg-cream/20 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-cream"
+              className="grid size-9 place-items-center rounded-lg transition duration-200 hover:bg-[#FAF5EE]/20 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#C88A55]"
             >
               <Plus className="size-4" aria-hidden="true" />
             </button>
@@ -439,10 +449,10 @@ function BookingForm() {
                   setTime(slot);
                   clearError("time");
                 }}
-                className={`rounded-lg border px-2 py-2 text-sm tabular-nums transition duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream motion-reduce:transform-none ${
+                className={`rounded-lg border px-2 py-2 text-sm tabular-nums transition duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C88A55] motion-reduce:transform-none ${
                   selected
-                    ? "border-cream bg-cream text-emerald"
-                    : "border-cream/25 hover:border-cream/70 hover:bg-cream/10"
+                    ? "border-[#C88A55] bg-[#C88A55] text-[#2C1A12]"
+                    : "border-[#FAF5EE]/25 hover:border-[#C88A55] hover:bg-[#FAF5EE]/10"
                 }`}
               >
                 {slot}
@@ -455,7 +465,7 @@ function BookingForm() {
 
       <div>
         <label htmlFor={`${uid}-note`} className="mb-1.5 block text-sm">
-          Note <span className="text-cream/60">(optional)</span>
+          Note <span className="text-[#FAF5EE]/60">(optional)</span>
         </label>
         <textarea
           id={`${uid}-note`}
@@ -470,7 +480,7 @@ function BookingForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="group relative w-full overflow-hidden rounded-full bg-cream px-6 py-3.5 font-medium text-emerald transition duration-300 hover:shadow-lg hover:shadow-black/20 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream motion-reduce:transform-none"
+        className="group relative w-full overflow-hidden rounded-full bg-[#C88A55] px-6 py-3.5 font-medium text-[#2C1A12] transition duration-300 hover:bg-[#D69A66] hover:shadow-lg hover:shadow-black/30 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF5EE] motion-reduce:transform-none"
       >
         <span
           className={`inline-flex items-center justify-center gap-2 transition duration-300 ${
@@ -482,7 +492,7 @@ function BookingForm() {
         {status === "sending" && (
           <span className="absolute inset-0 grid place-items-center">
             <span
-              className="size-5 animate-spin rounded-full border-2 border-emerald/25 border-t-emerald motion-reduce:animate-none"
+              className="size-5 animate-spin rounded-full border-2 border-[#2C1A12]/25 border-t-[#2C1A12] motion-reduce:animate-none"
               role="status"
               aria-label="Sending your reservation"
             />
@@ -499,14 +509,50 @@ function BookingForm() {
 
 export function Menu() {
   return (
-    <section id="menu" className="bg-cream px-5 py-20 sm:px-8 sm:py-28">
-      <div className="mx-auto max-w-6xl">
+    <section
+      id="menu"
+      className="relative isolate overflow-hidden bg-[#F3E9DC] px-5 py-20 sm:px-8 sm:py-28"
+      style={{
+        // Soft parchment highlight and a faint caramel glow; both fade out
+        // well before the section edges so the dividers stay seamless.
+        backgroundImage:
+          "radial-gradient(ellipse 70% 40% at 25% 45%, rgba(250,245,238,0.9), transparent), radial-gradient(ellipse 50% 35% at 85% 60%, rgba(200,138,85,0.10), transparent)",
+      }}
+    >
+      {/* Decorative beans and sprig — behind content, never clickable */}
+      <FloatingBean
+        className="absolute -left-8 top-6 size-28 text-[#2C1A12] opacity-[0.12]"
+        rotate={-28}
+        duration={11}
+        delay={-3}
+      />
+      <FloatingBean
+        className="absolute right-6 top-28 hidden size-16 text-[#9E472A] opacity-[0.14] sm:block"
+        rotate={40}
+        duration={8}
+        delay={-6}
+      />
+      <FloatingBean
+        className="absolute -bottom-6 -right-6 size-36 text-[#2C1A12] opacity-[0.10]"
+        rotate={-62}
+        duration={13}
+        delay={-1}
+      />
+      <FloatingBean
+        className="absolute bottom-24 left-[3%] hidden size-12 text-[#C88A55] opacity-[0.15] md:block"
+        rotate={75}
+        duration={9}
+        delay={-4}
+      />
+      <CoffeeBranch className="pointer-events-none absolute -bottom-2 left-0 hidden h-52 w-40 text-[#2C1A12] opacity-[0.10] xl:block" />
+
+      <div className="relative z-10 mx-auto max-w-6xl">
         <Reveal>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-display text-4xl tracking-tight text-emerald sm:text-6xl">
+            <h2 className="font-display text-4xl tracking-tight text-[#2C1A12] sm:text-6xl">
               Coffee & pastries
             </h2>
-            <p className="max-w-sm text-sm leading-relaxed text-muted">
+            <p className="max-w-sm text-sm leading-relaxed text-[#2C1A12]/70">
               Roasted in small lots and baked before opening. Prices in euro.
             </p>
           </div>
@@ -519,15 +565,22 @@ export function Menu() {
             <aside
               id="book"
               aria-labelledby="book-title"
-              className="rounded-[2rem] bg-emerald p-6 text-cream shadow-xl shadow-emerald/20 sm:p-9 lg:sticky lg:top-24"
+              className="relative rounded-[2rem] bg-[#2C1A12] p-6 text-[#FAF5EE] shadow-xl shadow-amber-950/25 outline outline-1 outline-offset-4 outline-[#C88A55]/50 before:pointer-events-none before:absolute before:inset-3 before:rounded-[1.5rem] before:border before:border-dashed before:border-[#C88A55]/35 before:content-[''] sm:p-9 lg:sticky lg:top-24"
             >
-              <h3 id="book-title" className="font-display text-3xl sm:text-4xl">
-                Book a table
-              </h3>
-              <p className="mb-7 mt-2 max-w-sm text-sm leading-relaxed text-cream/75">
-                Pick a day and time, and we’ll set a table aside for you.
-              </p>
-              <BookingForm />
+              <RoasteryStamp className="pointer-events-none absolute -right-3 -top-9 size-24 rotate-12 text-[#C88A55] opacity-90" />
+
+              <div className="relative">
+                <h3
+                  id="book-title"
+                  className="font-display text-3xl sm:text-4xl"
+                >
+                  Book a table
+                </h3>
+                <p className="mb-7 mt-2 max-w-sm text-sm leading-relaxed text-[#FAF5EE]/75">
+                  Pick a day and time, and we’ll set a table aside for you.
+                </p>
+                <BookingForm />
+              </div>
             </aside>
           </Reveal>
         </div>
